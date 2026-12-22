@@ -148,10 +148,11 @@ Production moved off Vercel in December 2026:
 
 - **Frontend:** the Cloudflare Pages project `pulse`
   (https://pulse-9el.pages.dev), connected to this GitHub repository. Cloudflare
-  builds `frontend/` (`npm run build`, output `dist`) and deploys `main`. A
-  GitHub repository webhook on `push` calls the project's Pages deploy hook
-  (`github-push-main`), so every push rebuilds and redeploys `main`. A preview
-  of another branch can be started from the Cloudflare dashboard. The
+  builds `frontend/` (`npm run build`, output `dist`) and deploys `main`. The
+  maintainer's deploy poller (`~/cf-deploy`) watches `main` and, when it moves
+  (ignoring docs-only pushes), calls the project's Pages deploy hook
+  (`github-push-main`) and waits for the build to go live. A preview of another
+  branch can be started from the Cloudflare dashboard. The
   Pages Function [`frontend/functions/api/[[path]].js`](frontend/functions/api/%5B%5Bpath%5D%5D.js)
   forwards `/api/*` to the backend, so the browser stays same-origin and
   `VITE_API_URL=/api` is unchanged (`API_ORIGIN` on the Pages project
