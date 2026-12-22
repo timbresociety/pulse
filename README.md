@@ -142,7 +142,40 @@ frontend/
 docs/superpowers/specs/ # design spec
 ```
 
-## Deploy to Vercel
+## Deploy (Cloudflare + Google Cloud Run)
+
+Production moved off Vercel in December 2026:
+
+- **Frontend:** the Cloudflare Pages project `pulse`
+  (https://pulse-9el.pages.dev), connected to this GitHub repository. Every
+  push to `main` builds `frontend/` (`npm run build`, output `dist`) and
+  deploys it; pushes to `cloudflare-migration` get preview deployments. The
+  Pages Function [`frontend/functions/api/[[path]].js`](frontend/functions/api/%5B%5Bpath%5D%5D.js)
+  forwards `/api/*` to the backend, so the browser stays same-origin and
+  `VITE_API_URL=/api` is unchanged (`API_ORIGIN` on the Pages project
+  overrides the Cloud Run URL). Unknown paths fall back to `index.html`.
+- **Backend:** the Cloud Run service `pulse-api` in GCP project
+  `pulse-app-4b1bc`, region `us-central1`, built from
+  [`backend/Dockerfile`](backend/Dockerfile). It scales to zero
+  (`min-instances=0`, `max-instances=2`, CPU only during requests, 256 MiB).
+  The database is still Neon (`DATABASE_URL`). Its environment lives on the
+  service, not in git. The backend is not deployed by CI; release it by hand:
+
+  ```bash
+  cd backend
+  gcloud run deploy pulse-api --source . --region us-central1 \
+    --project pulse-app-4b1bc --quiet
+  ```
+
+  A redeploy keeps the service's existing environment variables and scaling
+  settings. Change a variable with
+  `gcloud run services update pulse-api --region us-central1 --update-env-vars KEY=value`.
+
+Run migrations and catalog seeding as release steps (see "Upgrade an existing
+database"); production keeps `INITIALIZE_DATABASE=false` and
+`SEED_DATABASE=false`.
+
+## Deploy to Vercel (legacy)
 
 This repository deploys as one Vercel **Services** project: the Vite frontend
 at `/` and the FastAPI backend at `/api/*`. The root

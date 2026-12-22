@@ -1,3 +1,11 @@
+# Hosting
+
+- Production is the Cloudflare Pages project `pulse` (frontend + `/api` proxy
+  Function; Cloudflare builds and deploys every push to `main`) and the Cloud
+  Run service `pulse-api` (backend, deployed by hand; see README "Deploy").
+  Merging to `main` therefore releases the frontend.
+  The Vercel notes below describe the old host and its release script.
+
 # Production safety
 
 - Do not deploy to production while implementing or reviewing a change.
